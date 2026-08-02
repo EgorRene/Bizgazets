@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BizGazets — Газета</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #d4c9b8;
+            background-image: linear-gradient(45deg, #c9bead 25%, transparent 25%), linear-gradient(-45deg, #c9bead 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #c9bead 75%), linear-gradient(-45deg, transparent 75%, #c9bead 75%);
+            background-size: 20px 20px;
+            min-height: 100vh;
+            padding: 20px;
+            font-family: 'PT Serif', 'Times New Roman', serif;
+        }
+
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px 30px;
+            background: #f0e8de;
+            border: 2px solid #b8aa96;
+            border-radius: 12px 12px 0 0;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .header .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 48px;
+            font-weight: 900;
+            letter-spacing: 8px;
+            color: #1a0f0a;
+        }
+
+        .header .logo .highlight {
+            color: #8b2500;
+            font-style: italic;
+            letter-spacing: 6px;
+        }
+
+        .subscription-badge {
+            display: inline-block;
+            background: #8b2500;
+            color: #f5efe8;
+            padding: 2px 14px;
+            border-radius: 20px;
+            font-size: 10px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-left: 12px;
+        }
+
+        .newspaper {
+            background: #f5efe8;
+            background-image: linear-gradient(rgba(245, 239, 232, 0.9), rgba(245, 239, 232, 0.9)), url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23d4c9b8' fill-opacity='0.3'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            border-radius: 0 0 12px 12px;
+            padding: 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .newspaper::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 8px;
+            background: repeating-linear-gradient(90deg, #2c1810 0px, #2c1810 15px, transparent 15px, transparent 18px, #2c1810 18px, #2c1810 33px, transparent 33px, transparent 36px);
+            opacity: 0.3;
+        }
+
+        .newspaper-header {
+            padding: 12px 30px 8px 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .editor-section {
+            background: #f0e8de;
+            margin: 16px 20px 20px 20px;
+            padding: 16px 20px 14px;
+            border: 1px solid #d4c9b8;
+            box-shadow: inset 0 0 0 1px #faf3ea, 0 4px 12px rgba(0, 0, 0, 0.05);
+            position: relative;
+        }
+
+        .editor-section::before {
+            content: '✎ РЕДАКЦИЯ';
+            position: absolute;
+            top: -10px;
+            left: 16px;
+            background: #f0e8de;
+            padding: 0 12px;
+            font-family: 'Inter', sans-serif;
+            font-size: 9px;
+            letter-spacing: 3px;
+            color: #6a5a4a;
+            font-weight: 600;
+        }
+
+        .editor-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .editor-row input {
+            flex: 2 1 200px;
+            padding: 10px 16px;
+            border: 1px solid #c9bcaa;
+            background: #fcf8f2;
+            font-family: 'PT Serif', serif;
+            font-size: 14px;
+            color: #2a1a0a;
+            outline: none;
+            border-radius: 2px;
+        }
+
+        .editor-row input:focus {
+            border-color: #8b2500;
+            background: #fffcf5;
+        }
+
+        .editor-row input::placeholder {
+            color: #b0a090;
+            font-style: italic;
+            font-weight: 300;
+        }
+
+        .btn-newspaper {
+            font-family: 'Inter', sans-serif;
+            background: #2c1810;
+            border: 1px solid #1a0f0a;
+            color: #f5efe8;
+            padding: 10px 20px;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: 0.15s;
+            border-radius: 2px;
+            box-shadow: 0 2px 0 #1a0f0a;
+            white-space: nowrap;
+        }
+
+        .btn-newspaper:hover {
+            background: #1a0f0a;
+            transform: translateY(1px);
+            box-shadow: 0 1px 0 #1a0f0a;
+        }
+
+        .btn-newspaper:active {
+            transform: translateY(2px);
+            box-shadow: none;
+        }
+
+        .btn-newspaper:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #d4c9b8;
+            border-color: #b8aa96;
+            color: #2c1810;
+            box-shadow: 0 2px 0 #b8aa96;
+        }
+
+        .btn-secondary:hover {
+            background: #c9bead;
+        }
+
+        .btn-purple {
+            background: #6b2c8b;
+            border-color: #4a1a6b;
+            box-shadow: 0 2px 0 #4a1a6b;
+        }
+
+        .btn-purple:hover {
+            background: #4a1a6b;
+        }
+
+        .city-hint {
+            font-family: 'Inter', sans-serif;
+            font-size: 10px;
+            color: #7a6a5a;
+            letter-spacing: 0.5px;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed #d4c9b8;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .city-hint .city-label {
+            font-weight: 600;
+            color: #3d2b1f;
+            text-transform: uppercase;
+            font-size: 9px;
+            letter-spacing: 1px;
+        }
+
+        .city-hint .city-value input {
+            background: transparent;
+            border: none;
+            border-bottom: 1px dashed #b0a090;
+            font-family: 'PT Serif', serif;
+            font-size: 12px;
+            color: #2c1810;
+            outline: none;
+            width: 130px;
+            padding: 0 4px;
+        }
+
+        .city-hint .city-value input:focus {
+            border-bottom-color: #8b2500;
+        }
+
+        .events-count {
+            font-size: 10px;
+            color: #8a7a6a;
+            font-weight: 300;
+        }
+
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 20px;
+            padding: 0 20px 20px 20px;
+        }
+
+        .news-card {
+            background: #fcf8f2;
+            border: 1px solid #d4c9b8;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            transition: 0.2s;
+            animation: cardAppear 0.3s ease;
+        }
+
+        @keyframes cardAppear {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .news-card:hover {
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+            border-color: #b8aa96;
+        }
+
+        .news-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #8b2500, #2c1810, #8b2500);
+        }
+
+        .news-card .delete-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: rgba(139, 37, 0, 0.85);
+            color: white;
+            border: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.15s;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+        }
+
+        .news-card:hover .delete-btn {
+            opacity: 1;
+        }
+
+        .news-card .delete-btn:hover {
+            background: #6b1a00;
+            transform: scale(1.1);
+        }
+
+        .news-card .download-btn {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            background: rgba(44, 90, 139, 0.85);
+            color: white;
+            border: none;
+            padding: 4px 10px;
+            border-radius: 16px;
+            font-size: 10px;
+            cursor: pointer;
+            transition: 0.15s;
+            z-index: 10;
+            font-family: 'Inter', sans-serif;
+            opacity: 0;
+        }
+
+        .news-card:hover .download-btn {
+            opacity: 1;
+        }
+
+        .news-card .download-btn:hover {
+            background: #1a3a6b;
+        }
+
+        .news-image {
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            background: #e8ddd0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+            border-bottom: 2px solid #d4c9b8;
+        }
+
+        .news-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .news-image .placeholder-icon {
+            font-size: 36px;
+            opacity: 0.2;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .news-image .image-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.5));
+            padding: 12px 12px 4px;
+            font-size: 8px;
+            color: #f5efe8;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-family: 'Inter', sans-serif;
+            font-weight: 300;
+        }
+
+        .news-content {
+            padding: 14px 16px 16px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .news-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            font-weight: 700;
+            line-height: 1.2;
+            color: #1a0f0a;
+            margin-bottom: 6px;
+            letter-spacing: -0.2px;
+            padding-right: 24px;
+        }
+
+        .news-title::before {
+            content: '◆ ';
+            color: #8b2500;
+            font-size: 12px;
+        }
+
+        .news-desc {
+            font-family: 'PT Serif', serif;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #2a1f18;
+            flex: 1;
+        }
+
+        .news-desc::first-letter {
+            font-size: 22px;
+            font-weight: 700;
+            color: #8b2500;
+            float: left;
+            margin-right: 3px;
+            line-height: 1;
+        }
+
+        .news-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid #e8ddd0;
+            font-family: 'Inter', sans-serif;
+            font-size: 9px;
+            color: #8a7a6a;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            font-weight: 300;
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 40px 20px;
+            color: #8a7a6a;
+            background: #f5efe8;
+            border: 1px solid #d4c9b8;
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+        }
+
+        .empty-state strong {
+            display: block;
+            font-size: 20px;
+            color: #2c1810;
+            font-style: normal;
+            margin-bottom: 4px;
+            font-weight: 700;
+        }
+
+        .empty-state .sub {
+            font-family: 'Inter', sans-serif;
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-style: normal;
+            font-weight: 300;
+        }
+
+        .loader {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-top: 2px solid #f5efe8;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            margin-right: 6px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Модалка загрузки */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(3px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9998;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #f5efe8;
+            border: 3px solid #3d2b1f;
+            padding: 30px 35px 35px;
+            max-width: 500px;
+            width: 90%;
+            border-radius: 12px;
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.5);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-content h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            color: #1a0f0a;
+            margin-bottom: 6px;
+        }
+
+        .modal-content .modal-sub {
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            color: #7a6a5a;
+            margin-bottom: 14px;
+        }
+
+        .modal-content .drop-zone {
+            border: 3px dashed #d4c9b8;
+            border-radius: 12px;
+            padding: 30px 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+            background: #fcf8f2;
+            margin-bottom: 12px;
+        }
+
+        .modal-content .drop-zone:hover {
+            border-color: #8b2500;
+            background: #fffcf5;
+        }
+
+        .modal-content .drop-zone.dragover {
+            border-color: #8b2500;
+            background: #f0e8de;
+        }
+
+        .modal-content .drop-zone .icon {
+            font-size: 40px;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .modal-content .drop-zone .text {
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            color: #5a4a3a;
+        }
+
+        .modal-content .drop-zone .sub-text {
+            font-family: 'Inter', sans-serif;
+            font-size: 11px;
+            color: #b0a090;
+        }
+
+        .modal-content .drop-zone input {
+            display: none;
+        }
+
+        .modal-content .file-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            background: #f0e8de;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            color: #2a1f18;
+        }
+
+        .modal-content .file-info .remove-file {
+            margin-left: auto;
+            background: none;
+            border: none;
+            color: #8b2500;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .modal-content .preview-img {
+            max-width: 100%;
+            max-height: 160px;
+            border-radius: 6px;
+            border: 1px solid #d4c9b8;
+            margin-bottom: 10px;
+            display: none;
+        }
+
+        .modal-content .preview-img.visible {
+            display: block;
+        }
+
+        .modal-content input[type="text"] {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #d4c9b8;
+            border-radius: 4px;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            background: #fcf8f2;
+            outline: none;
+            margin-bottom: 10px;
+        }
+
+        .modal-content input[type="text"]:focus {
+            border-color: #8b2500;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 14px;
+            justify-content: flex-end;
+        }
+
+        .modal-actions .btn-newspaper {
+            padding: 8px 20px;
+            font-size: 11px;
+        }
+
+        /* Подписка */
+        .subscription-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .subscription-overlay.hidden {
+            display: none;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .subscription-modal {
+            background: #f5efe8;
+            border: 3px solid #3d2b1f;
+            padding: 30px 35px 35px;
+            max-width: 380px;
+            width: 90%;
+            border-radius: 8px;
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            position: relative;
+        }
+
+        .subscription-modal::before {
+            content: '✦';
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #f5efe8;
+            padding: 0 15px;
+            font-size: 22px;
+            color: #8b2500;
+        }
+
+        .subscription-modal h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            color: #1a0f0a;
+            margin-bottom: 6px;
+        }
+
+        .subscription-modal .subtitle {
+            font-family: 'Inter', sans-serif;
+            font-size: 11px;
+            color: #7a6a5a;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+        }
+
+        .subscription-modal .lock-icon {
+            font-size: 36px;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .subscription-modal p {
+            font-family: 'PT Serif', serif;
+            font-size: 13px;
+            color: #3d2b1f;
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+
+        .subscription-modal input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid #d4c9b8;
+            border-radius: 4px;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            letter-spacing: 2px;
+            background: #fcf8f2;
+            outline: none;
+            transition: 0.2s;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .subscription-modal input:focus {
+            border-color: #8b2500;
+        }
+
+        .subscription-modal .btn-subscribe {
+            width: 100%;
+            padding: 12px;
+            background: #2c1810;
+            color: #f5efe8;
+            border: none;
+            border-radius: 4px;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .subscription-modal .btn-subscribe:hover {
+            background: #1a0f0a;
+        }
+
+        .subscription-modal .error-msg {
+            color: #8b2500;
+            font-size: 12px;
+            font-family: 'Inter', sans-serif;
+            min-height: 16px;
+            margin-top: 4px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2c1810;
+            color: #f5efe8;
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            z-index: 10000;
+            animation: toastIn 0.3s ease;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            pointer-events: none;
+        }
+
+        .toast.hidden {
+            display: none;
+        }
+
+        @keyframes toastIn {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            .header .logo {
+                font-size: 36px;
+                letter-spacing: 6px;
+            }
+            .news-grid {
+                padding: 0 10px 16px;
+                gap: 14px;
+                grid-template-columns: 1fr;
+            }
+            .news-card .delete-btn,
+            .news-card .download-btn {
+                opacity: 1;
+            }
+            .subscription-modal {
+                padding: 25px 20px 28px;
+            }
+            .modal-content {
+                padding: 20px;
+            }
+            .city-hint .city-value input {
+                width: 100px;
+            }
+            .editor-section {
+                margin: 12px 10px 16px;
+                padding: 14px 12px 12px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header .logo {
+                font-size: 28px;
+                letter-spacing: 4px;
+            }
+            .editor-row input {
+                flex: 1 1 100%;
+            }
+            .btn-newspaper {
+                padding: 8px 14px;
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Шапка -->
+        <div class="header">
+            <div class="logo">Biz<span class="highlight">Gazets</span></div>
+        </div>
+
+        <!-- Газета -->
+        <div class="newspaper">
+            <div class="editor-section">
+                <div class="editor-row">
+                    <input type="text" id="eventInput" placeholder="Опишите событие..." value="Открытие техно-парка">
+                    <button class="btn-newspaper" id="generateBtn">✎ Создать</button>
+                    <button class="btn-newspaper btn-secondary" id="clearBtn">✕ Очистить</button>
+                    <button class="btn-newspaper btn-purple" id="uploadImageBtn">🖼️ Загрузить</button>
+                </div>
+                <div class="city-hint">
+                    <span class="city-label">📍 Город:</span>
+                    <span class="city-value">
+                        <input type="text" id="cityInput" placeholder="Введите город..." value="Москва">
+                    </span>
+                    <span style="margin-left:auto;display:flex;gap:10px;align-items:center;">
+                        <span class="subscription-badge">Подписка активна</span>
+                        <span class="events-count" id="eventsCount">0 событий</span>
+                    </span>
+                </div>
+            </div>
+
+            <div id="newsGrid" class="news-grid">
+                <div class="empty-state">
+                    <strong>⌨️ Начните с идеи</strong>
+                    <span class="sub">Введите событие и нажмите "Создать"</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модалка загрузки -->
+    <div class="modal-overlay" id="uploadModal">
+        <div class="modal-content">
+            <h3>🖼️ Загрузить картинку</h3>
+            <div class="modal-sub">Поддерживаются PNG, JPG, JPEG, GIF, WebP</div>
+            <div class="drop-zone" id="dropZone">
+                <span class="icon">📁</span>
+                <div class="text">Перетащите файл сюда или кликните для выбора</div>
+                <div class="sub-text">Максимальный размер: 10MB</div>
+                <input type="file" id="fileInputImage" accept="image/*">
+            </div>
+            <div id="fileInfo" class="file-info" style="display:none;">
+                <span id="fileName">file.png</span>
+                <span id="fileSize">0 KB</span>
+                <button class="remove-file" id="removeFileBtn">✕</button>
+            </div>
+            <img id="previewImg" class="preview-img" alt="Предпросмотр">
+            <input type="text" id="imageTitleInput" placeholder="Название (необязательно)">
+            <div class="modal-actions">
+                <button class="btn-newspaper btn-secondary" id="uploadCancel">Отмена</button>
+                <button class="btn-newspaper btn-purple" id="uploadConfirm">✅ Добавить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Подписка -->
+    <div class="subscription-overlay" id="subscriptionOverlay">
+        <div class="subscription-modal">
+            <span class="lock-icon">🔒</span>
+            <h2>Подписка на BizGazets</h2>
+            <div class="subtitle">Доступ к генерации событий</div>
+            <p>Для использования газеты необходимо <strong>оформить подписку</strong></p>
+            <input type="password" id="passwordInput" placeholder="Введите пароль" maxlength="20">
+            <button class="btn-subscribe" id="subscribeBtn">✦ Получить доступ</button>
+            <div class="error-msg" id="errorMsg"></div>
+        </div>
+    </div>
+
+    <div class="toast hidden" id="toast"></div>
+
+    <script>
+        (function() {
+            'use strict';
+
+            // ============================================
+            // ПОДПИСКА
+            // ============================================
+            const overlay = document.getElementById('subscriptionOverlay');
+            const passwordInput = document.getElementById('passwordInput');
+            const subscribeBtn = document.getElementById('subscribeBtn');
+            const errorMsg = document.getElementById('errorMsg');
+            const CORRECT_PASSWORD = '287322881283';
+
+            let isSubscribed = sessionStorage.getItem('bizgazets_subscribed') === 'true';
+
+            if (isSubscribed) {
+                overlay.classList.add('hidden');
+            }
+
+            subscribeBtn.addEventListener('click', function() {
+                const entered = passwordInput.value.trim();
+                if (entered === CORRECT_PASSWORD) {
+                    sessionStorage.setItem('bizgazets_subscribed', 'true');
+                    isSubscribed = true;
+                    overlay.classList.add('hidden');
+                    errorMsg.textContent = '';
+                    passwordInput.value = '';
+                    showToast('✅ Доступ получен!');
+                } else {
+                    errorMsg.textContent = '❌ Неверный пароль';
+                    passwordInput.value = '';
+                    passwordInput.focus();
+                }
+            });
+
+            passwordInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    subscribeBtn.click();
+                }
+            });
+
+            // ============================================
+            // TOAST
+            // ============================================
+            const toastEl = document.getElementById('toast');
+            let toastTimeout;
+
+            function showToast(message) {
+                toastEl.textContent = message;
+                toastEl.classList.remove('hidden');
+                clearTimeout(toastTimeout);
+                toastTimeout = setTimeout(() => {
+                    toastEl.classList.add('hidden');
+                }, 3000);
+            }
+
+            // ============================================
+            // API КОНФИГ
+            // ============================================
+            const DEEPSEEK_URL = 'https://caila.io/api/anthropic/v1/messages';
+            const DEEPSEEK_KEY = '1000301374.298513.8Ftlfs4AM2XqrMiWWREvdkpWXLSX9yI0cdo40f2v';
+            const DEEPSEEK_MODEL = 'deepseek-v4-flash';
+
+            const GEMINI_URL = 'https://caila.io/api/google/v1beta/models/gemini-3.1-flash-image-preview:generateContent';
+            const GEMINI_KEY = '1000301374.298514.RGPQoKKcN0Nn4MbVPfw0lg3WIN72eLmrdiQP6d6V';
+
+            // ============================================
+            // ГАЗЕТА
+            // ============================================
+            const grid = document.getElementById('newsGrid');
+            const input = document.getElementById('eventInput');
+            const generateBtn = document.getElementById('generateBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const cityInput = document.getElementById('cityInput');
+            const eventsCount = document.getElementById('eventsCount');
+
+            let events = [];
+
+            function loadEvents() {
+                try {
+                    const data = localStorage.getItem('bizgazets_events');
+                    if (data) {
+                        events = JSON.parse(data);
+                    }
+                } catch (e) {
+                    events = [];
+                }
+                renderEvents();
+            }
+
+            function saveEvents() {
+                try {
+                    localStorage.setItem('bizgazets_events', JSON.stringify(events));
+                } catch (e) {
+                    console.warn('Не удалось сохранить события');
+                }
+                updateCount();
+            }
+
+            function updateCount() {
+                eventsCount.textContent = `${events.length} событий`;
+            }
+
+            function renderEvents() {
+                if (events.length === 0) {
+                    grid.innerHTML = `
+                            <div class="empty-state">
+                                <strong>⌨️ Начните с идеи</strong>
+                                <span class="sub">Введите событие и нажмите "Создать"</span>
+                            </div>
+                        `;
+                    updateCount();
+                    return;
+                }
+
+                grid.innerHTML = '';
+                const sorted = [...events].reverse();
+                sorted.forEach((event, index) => {
+                    const realIndex = events.length - 1 - index;
+                    const card = createCard(event, realIndex);
+                    grid.appendChild(card);
+                });
+                updateCount();
+            }
+
+            function createCard(event, index) {
+                const card = document.createElement('div');
+                card.className = 'news-card';
+                card.dataset.index = index;
+
+                const imgDiv = document.createElement('div');
+                imgDiv.className = 'news-image';
+                const hasImage = event.image && event.image.startsWith('data:image');
+
+                if (hasImage) {
+                    const img = document.createElement('img');
+                    img.src = event.image;
+                    img.alt = 'иллюстрация';
+                    img.loading = 'lazy';
+                    imgDiv.appendChild(img);
+                    const caption = document.createElement('div');
+                    caption.className = 'image-caption';
+                    caption.textContent = '✧ иллюстрация';
+                    imgDiv.appendChild(caption);
+                } else {
+                    imgDiv.innerHTML = `
+                            <span class="placeholder-icon">🖼️</span>
+                            <div class="image-caption">✧ ожидание иллюстрации</div>
+                        `;
+                }
+
+                const content = document.createElement('div');
+                content.className = 'news-content';
+                const cityTag = event.city ? `📍 ${event.city}` : '';
+
+                content.innerHTML = `
+                        <div class="news-title">${event.title || 'Событие'}</div>
+                        <div class="news-desc">${event.description || 'Описание отсутствует'}</div>
+                        <div class="news-meta">
+                            <span>${cityTag}</span>
+                            <span>${event.date || ''}</span>
+                        </div>
+                    `;
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'delete-btn';
+                deleteBtn.innerHTML = '✕';
+                deleteBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    deleteEvent(index);
+                });
+
+                if (hasImage) {
+                    const downloadBtn = document.createElement('button');
+                    downloadBtn.className = 'download-btn';
+                    downloadBtn.innerHTML = '📥 Скачать';
+                    downloadBtn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        downloadImage(event.image, event.title || 'изображение');
+                    });
+                    card.appendChild(downloadBtn);
+                }
+
+                card.appendChild(imgDiv);
+                card.appendChild(content);
+                card.appendChild(deleteBtn);
+
+                return card;
+            }
+
+            function deleteEvent(index) {
+                if (confirm('Удалить это событие?')) {
+                    events.splice(index, 1);
+                    saveEvents();
+                    renderEvents();
+                    showToast('🗑️ Событие удалено');
+                }
+            }
+
+            function downloadImage(dataUrl, filename) {
+                const link = document.createElement('a');
+                link.href = dataUrl;
+                link.download =
+                    `bizgazets_${filename.replace(/[^a-zA-Zа-яА-Я0-9]/g, '_')}_${new Date().toISOString().slice(0, 10)}.png`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                showToast('📥 Изображение скачано!');
+            }
+
+            // ============================================
+            // ЗАГРУЗКА ИЗОБРАЖЕНИЯ
+            // ============================================
+            const uploadModal = document.getElementById('uploadModal');
+            const dropZone = document.getElementById('dropZone');
+            const fileInputImage = document.getElementById('fileInputImage');
+            const fileInfo = document.getElementById('fileInfo');
+            const fileName = document.getElementById('fileName');
+            const fileSize = document.getElementById('fileSize');
+            const removeFileBtn = document.getElementById('removeFileBtn');
+            const previewImg = document.getElementById('previewImg');
+            const imageTitleInput = document.getElementById('imageTitleInput');
+            const uploadCancel = document.getElementById('uploadCancel');
+            const uploadConfirm = document.getElementById('uploadConfirm');
+
+            let selectedFile = null;
+            let selectedDataUrl = null;
+
+            document.getElementById('uploadImageBtn').addEventListener('click', function() {
+                uploadModal.classList.add('active');
+                resetUploadModal();
+            });
+
+            uploadCancel.addEventListener('click', function() {
+                uploadModal.classList.remove('active');
+                resetUploadModal();
+            });
+
+            uploadModal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    uploadModal.classList.remove('active');
+                    resetUploadModal();
+                }
+            });
+
+            dropZone.addEventListener('click', function() {
+                fileInputImage.click();
+            });
+
+            dropZone.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.classList.add('dragover');
+            });
+
+            dropZone.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                this.classList.remove('dragover');
+            });
+
+            dropZone.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.classList.remove('dragover');
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    handleFile(files[0]);
+                }
+            });
+
+            fileInputImage.addEventListener('change', function(e) {
+                if (this.files.length > 0) {
+                    handleFile(this.files[0]);
+                }
+            });
+
+            function handleFile(file) {
+                const maxSize = 10 * 1024 * 1024;
+                if (file.size > maxSize) {
+                    showToast('❌ Файл слишком большой. Максимум 10MB');
+                    return;
+                }
+                const validTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/gif', 'image/webp'];
+                if (!validTypes.includes(file.type)) {
+                    showToast('❌ Неподдерживаемый формат');
+                    return;
+                }
+                selectedFile = file;
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    selectedDataUrl = e.target.result;
+                    fileName.textContent = file.name;
+                    fileSize.textContent = (file.size / 1024).toFixed(1) + ' KB';
+                    fileInfo.style.display = 'flex';
+                    previewImg.src = selectedDataUrl;
+                    previewImg.classList.add('visible');
+                    dropZone.style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            }
+
+            removeFileBtn.addEventListener('click', function() {
+                resetUploadModal();
+            });
+
+            function resetUploadModal() {
+                selectedFile = null;
+                selectedDataUrl = null;
+                fileInputImage.value = '';
+                fileInfo.style.display = 'none';
+                previewImg.classList.remove('visible');
+                previewImg.src = '';
+                dropZone.style.display = 'block';
+                imageTitleInput.value = '';
+            }
+
+            uploadConfirm.addEventListener('click', function() {
+                if (!selectedDataUrl) {
+                    showToast('❌ Выберите файл');
+                    return;
+                }
+                const title = imageTitleInput.value.trim() || `Загружено ${new Date().toLocaleDateString('ru-RU')}`;
+                const city = cityInput.value.trim() || 'Москва';
+
+                const newEvent = {
+                    title: title,
+                    description: 'Загружено пользователем',
+                    image: selectedDataUrl,
+                    city: city,
+                    date: new Date().toLocaleDateString('ru-RU'),
+                    isUpload: true
+                };
+
+                events.push(newEvent);
+                saveEvents();
+                renderEvents();
+                uploadModal.classList.remove('active');
+                resetUploadModal();
+                showToast('✅ Картинка добавлена!');
+            });
+
+            // ============================================
+            // API ВЫЗОВЫ
+            // ============================================
+            async function generateEvent(prompt) {
+                const payload = {
+                    model: DEEPSEEK_MODEL,
+                    max_tokens: 512,
+                    temperature: 0.7,
+                    top_p: 0.9,
+                    frequency_penalty: 0.5,
+                    messages: [
+                        { role: 'user', content: `Сгенерируй новость-событие (заголовок и описание) на тему: "${prompt}". Формат: Заголовок: ... | Описание: ...` }
+                    ]
+                };
+
+                const response = await fetch(DEEPSEEK_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-api-key': DEEPSEEK_KEY,
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    const errText = await response.text();
+                    throw new Error(`DeepSeek ошибка ${response.status}: ${errText}`);
+                }
+                const data = await response.json();
+                let raw = data?.content?.[0]?.text || data?.choices?.[0]?.message?.content || '';
+                if (!raw) throw new Error('Пустой ответ');
+
+                let title = 'Событие';
+                let description = raw;
+                const match = raw.match(/Заголовок:\s*(.+?)\s*\|\s*Описание:\s*(.+)/i);
+                if (match && match.length >= 3) {
+                    title = match[1].trim();
+                    description = match[2].trim();
+                }
+                return { title, description: description || raw };
+            }
+
+            async function generateImage(promptText) {
+                const payload = {
+                    contents: [
+                        {
+                            parts: [
+                                { text: `Создай реалистичное изображение по описанию: ${promptText}. Стиль: фотореалистичный.` }
+                            ]
+                        }
+                    ]
+                };
+
+                const response = await fetch(GEMINI_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-goog-api-key': GEMINI_KEY,
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    const err = await response.text();
+                    throw new Error(`Gemini ошибка ${response.status}: ${err}`);
+                }
+                const data = await response.json();
+                let imageBase64 = null;
+                try {
+                    const parts = data?.candidates?.[0]?.content?.parts || [];
+                    for (const part of parts) {
+                        if (part.inlineData && part.inlineData.data) {
+                            const mime = part.inlineData.mimeType || 'image/png';
+                            imageBase64 = `data:${mime};base64,${part.inlineData.data}`;
+                            break;
+                        }
+                    }
+                } catch (e) {
+                    console.warn('Не удалось извлечь изображение', e);
+                }
+                return imageBase64;
+            }
+
+            async function createNews(userPrompt) {
+                if (!isSubscribed) {
+                    overlay.classList.remove('hidden');
+                    return;
+                }
+
+                if (!userPrompt || userPrompt.trim() === '') {
+                    alert('Напишите тему события.');
+                    return;
+                }
+
+                const city = cityInput.value.trim() || 'Москва';
+
+                generateBtn.disabled = true;
+                generateBtn.innerHTML = `<span class="loader"></span> Генерация...`;
+
+                try {
+                    const { title, description } = await generateEvent(userPrompt);
+                    let imageData = null;
+                    try {
+                        imageData = await generateImage(`${title}. ${description} ${city}`);
+                    } catch (imgErr) {
+                        console.warn('Gemini не дал картинку:', imgErr);
+                    }
+
+                    const newEvent = {
+                        title: title,
+                        description: description,
+                        image: imageData,
+                        city: city,
+                        date: new Date().toLocaleDateString('ru-RU')
+                    };
+
+                    events.push(newEvent);
+                    saveEvents();
+                    renderEvents();
+                    input.value = '';
+                    showToast('✅ Новое событие создано!');
+
+                } catch (err) {
+                    console.error('Ошибка:', err);
+                    alert(`Не удалось создать событие: ${err.message}`);
+                } finally {
+                    generateBtn.disabled = false;
+                    generateBtn.innerHTML = '✎ Создать';
+                }
+            }
+
+            generateBtn.addEventListener('click', () => {
+                const val = input.value.trim();
+                createNews(val);
+            });
+
+            clearBtn.addEventListener('click', () => {
+                if (events.length === 0) return;
+                if (confirm('Удалить все события?')) {
+                    events = [];
+                    saveEvents();
+                    renderEvents();
+                    showToast('🗑️ Все события удалены');
+                }
+            });
+
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    generateBtn.click();
+                }
+            });
+
+            loadEvents();
+            if (isSubscribed) {
+                overlay.classList.add('hidden');
+            }
+
+            // ============================================
+            // РЕЖИМ СТРИМЕРА
+            // ============================================
+            function handleStreamerCommand(command) {
+                const trimmed = command.trim();
+                if (trimmed.startsWith('событие:') || trimmed.startsWith('Событие:')) {
+                    const eventText = trimmed.replace(/^событие:/i, '').trim();
+                    if (eventText) {
+                        input.value = eventText;
+                        createNews(eventText);
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            const originalCreateNews = createNews;
+            createNews = async function(userPrompt) {
+                if (handleStreamerCommand(userPrompt)) return;
+                await originalCreateNews(userPrompt);
+            };
+
+            window.bizgazets = {
+                createEvent: (text) => {
+                    input.value = text;
+                    generateBtn.click();
+                },
+                downloadImage: downloadImage,
+                addImageToGallery: (imageData, title) => {
+                    const city = cityInput.value.trim() || 'Москва';
+                    const newEvent = {
+                        title: title || 'Из RenHistoria',
+                        description: 'Сгенерировано в RenHistoria',
+                        image: imageData,
+                        city: city,
+                        date: new Date().toLocaleDateString('ru-RU'),
+                        isUpload: true
+                    };
+                    events.push(newEvent);
+                    saveEvents();
+                    renderEvents();
+                    showToast('✅ Изображение добавлено из RenHistoria!');
+                }
+            };
+
+            console.log('📰 BizGazets загружена!');
+            console.log('📝 Введите событие и нажмите "Создать"');
+            console.log('🖼️ Загрузите свои картинки через кнопку "Загрузить"');
+        })();
+    </script>
+</body>
+</html>
